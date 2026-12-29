@@ -508,3 +508,146 @@ body.login-page {
   border-color: var(--bm-burgundy);
   box-shadow: 0 0 0 0.15rem rgba(122, 30, 46, 0.14);
 }
+
+/* Lock BMcoins Admin to crisp Light Editorial palette across OS Dark Mode & Jazzmin 3.x Bootstrap 5 */
+html,
+html[data-bs-theme="dark"],
+html[data-bs-theme="light"] {
+  color-scheme: light !important;
+  --bs-body-bg: var(--bm-bg) !important;
+  --bs-body-color: var(--bm-obsidian) !important;
+  --bs-emphasis-color: var(--bm-obsidian) !important;
+  --bs-secondary-color: var(--bm-muted) !important;
+  --bs-tertiary-bg: var(--bm-surface-subtle) !important;
+  --bs-border-color: var(--bm-border) !important;
+  --bs-card-bg: var(--bm-surface) !important;
+  --bs-card-color: var(--bm-obsidian) !important;
+  --bs-table-bg: var(--bm-surface) !important;
+  --bs-table-color: var(--bm-obsidian) !important;
+  --bs-table-striped-bg: var(--bm-surface-subtle) !important;
+  --bs-table-hover-bg: var(--bm-surface-subtle) !important;
+  --bs-table-border-color: var(--bm-border) !important;
+  --bs-link-color: var(--bm-obsidian) !important;
+}
+
+html[data-bs-theme="dark"] body,
+html[data-bs-theme="dark"] .wrapper,
+html[data-bs-theme="dark"] .content-wrapper,
+html[data-bs-theme="dark"] .content,
+html[data-bs-theme="dark"] .content-header {
+  background-color: var(--bm-bg) !important;
+  color: var(--bm-obsidian) !important;
+}
+
+html[data-bs-theme="dark"] .content-header h1,
+html[data-bs-theme="dark"] h1,
+html[data-bs-theme="dark"] h2,
+html[data-bs-theme="dark"] h3,
+html[data-bs-theme="dark"] h4,
+html[data-bs-theme="dark"] h5,
+html[data-bs-theme="dark"] label {
+  color: var(--bm-obsidian) !important;
+}
+
+html[data-bs-theme="dark"] .main-header,
+html[data-bs-theme="dark"] .main-header.navbar {
+  background-color: var(--bm-surface) !important;
+  border-bottom: 1px solid var(--bm-border) !important;
+}
+
+html[data-bs-theme="dark"] .main-header .nav-link,
+html[data-bs-theme="dark"] .main-header .navbar-nav .nav-link {
+  color: var(--bm-charcoal) !important;
+}
+
+html[data-bs-theme="dark"] .main-header .nav-link:hover {
+  color: var(--bm-burgundy) !important;
+}
+
+html[data-bs-theme="dark"] .main-header .form-control-navbar,
+html[data-bs-theme="dark"] .main-header .btn-navbar {
+  background-color: var(--bm-bg) !important;
+  border-color: var(--bm-border) !important;
+  color: var(--bm-obsidian) !important;
+}
+
+html[data-bs-theme="dark"] .main-sidebar,
+html[data-bs-theme="dark"] .main-sidebar .brand-link,
+html[data-bs-theme="dark"] .main-sidebar .sidebar {
+  background-color: var(--bm-obsidian) !important;
+  color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] .main-sidebar .nav-sidebar .nav-link {
+  color: #d4d4d8 !important;
+}
+
+html[data-bs-theme="dark"] .main-sidebar .nav-sidebar .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] .main-sidebar .nav-sidebar .nav-link.active {
+  background-color: var(--bm-burgundy) !important;
+  color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] .card,
+html[data-bs-theme="dark"] .card-header,
+html[data-bs-theme="dark"] .card-body,
+html[data-bs-theme="dark"] .card-footer {
+  background-color: var(--bm-surface) !important;
+  color: var(--bm-obsidian) !important;
+  border-color: var(--bm-border) !important;
+}
+
+html[data-bs-theme="dark"] .bm-spot-banner {
+  background: linear-gradient(125deg, #111111 0%, #1d1d21 62%, #2e1218 100%) !important;
+  border-color: #26262b !important;
+  color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] .bm-spot-banner .card-body {
+  background: transparent !important;
+  color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] .bm-spot-banner .bm-spot-price {
+  color: #ffffff !important;
+}
+
+html[data-bs-theme="dark"] .table,
+html[data-bs-theme="dark"] .table > :not(caption) > * > *,
+html[data-bs-theme="dark"] .table tbody,
+html[data-bs-theme="dark"] .table tbody tr,
+html[data-bs-theme="dark"] .table tbody td,
+html[data-bs-theme="dark"] .table thead th {
+  background-color: var(--bm-surface) !important;
+  color: var(--bm-obsidian) !important;
+  border-color: var(--bm-border) !important;
+}
+
+html[data-bs-theme="dark"] .table thead th {
+  background-color: var(--bm-surface-subtle) !important;
+  color: var(--bm-muted) !important;
+}
+
+html[data-bs-theme="dark"] .table-hover tbody tr:hover > * {
+  background-color: var(--bm-surface-subtle) !important;
+}
+
+html[data-bs-theme="dark"] .form-control,
+html[data-bs-theme="dark"] .form-select,
+html[data-bs-theme="dark"] select,
+html[data-bs-theme="dark"] input,
+html[data-bs-theme="dark"] textarea {
+  background-color: var(--bm-surface) !important;
+  color: var(--bm-obsidian) !important;
+  border-color: var(--bm-border-strong) !important;
+}
+
+html[data-bs-theme="dark"] .main-footer {
+  background-color: var(--bm-surface) !important;
+  border-top: 1px solid var(--bm-border) !important;
+  color: var(--bm-muted) !important;
+}
