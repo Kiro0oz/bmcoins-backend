@@ -1,0 +1,369 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static jazzmin bmcoins_dashboard %}
+{% get_jazzmin_ui_tweaks as jazzmin_ui %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block content_title %}{% trans "BMcoins Bullion Desk" %}{% endblock %}
+
+{% block breadcrumbs %}
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'admin:index' %}">{% trans "Home" %}</a></li>
+        <li class="breadcrumb-item active">{% trans "Dashboard" %}</li>
+    </ol>
+{% endblock %}
+
+{% block content %}
+    {% get_dashboard_overview as overview %}
+    {% get_side_menu using="app_list" as dashboard_list %}
+    {% if dashboard_list %}
+        {% widthratio dashboard_list|length 2 1 as middle %}
+    {% endif %}
+
+    <div class="col-12">
+        <!-- Row 1: Live Silver Spot & Feed Health Banner -->
+        <div id="bm-spot-banner" class="card bm-spot-banner mb-4">
+            <div class="card-body py-3 px-4">
+                <div class="row align-items-center">
+                    <div class="col-lg-7 col-md-12 mb-3 mb-lg-0">
+                        <div class="d-flex flex-wrap align-items-center mb-2">
+                            <span class="bm-spot-eyebrow mr-3">
+                                <i class="fas fa-broadcast-tower mr-1"></i> Live Silver Spot (XAG / USD)
+                            </span>
+                            <span class="bm-status-pill bm-status-{{ overview.spot.status_key }}">
+                                <i class="fas fa-circle" style="font-size:0.45rem;"></i>
+                                {{ overview.spot.status_label }}
+                            </span>
+                        </div>
+
+                        {% if overview.spot.available %}
+                            <div class="d-flex flex-wrap align-items-baseline">
+                                <span class="bm-spot-price bm-mono mr-3">
+                                    ${{ overview.spot.price_oz|floatformat:2 }}<small style="font-size:0.9rem;color:#a1a1aa;font-weight:500;"> / oz</small>
+                                </span>
+                                <span class="bm-mono mr-3" style="font-size:0.95rem;font-weight:600;color:{% if overview.spot.is_up %}#86efac{% else %}#fca5a5{% endif %};">
+                                    {% if overview.spot.is_up %}+{% endif %}${{ overview.spot.change_usd|floatformat:2 }}
+                                    ({% if overview.spot.is_up %}+{% endif %}{{ overview.spot.change_percent|floatformat:2 }}%)
+                                    <small style="color:#a1a1aa;font-weight:500;">24H</small>
+                                </span>
+                            </div>
+                            <div class="bm-spot-meta mt-2 bm-mono">
+                                <span>${{ overview.spot.price_g|floatformat:2 }} / g</span>
+                                <span class="mx-2" style="color:#52525b;">&middot;</span>
+                                <span>${{ overview.spot.price_kg|floatformat:2 }} / kg</span>
+                                <span class="mx-2" style="color:#52525b;">&middot;</span>
+                                <span>Provider: <strong style="color:#ffffff;">{{ overview.spot.provider }}</strong></span>
+                                {% if overview.spot.cross_checked %}
+                                    <span class="bm-status-pill bm-status-live ml-2" style="padding:2px 8px;font-size:0.62rem;">Dual-Verified</span>
+                                {% endif %}
+                                {% if overview.spot.fetched_at %}
+                                    <span class="mx-2" style="color:#52525b;">&middot;</span>
+                                    <span>Updated {{ overview.spot.fetched_at|timesince }} ago</span>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="bm-spot-price" style="font-size:1.35rem;">Spot Price Not Initialized</div>
+                            <div class="bm-spot-meta mt-1">
+                                {% if perms.pricing.change_pricingconfig %}
+                                    Run <code>fetch_spot_once</code> or click <strong>Refresh Spot Now</strong> to fetch live XAG/USD pricing.
+                                {% else %}
+                                    Spot feed is awaiting initialization by a Store Manager.
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        {% if overview.pricing_config.is_frozen %}
+                            <div class="mt-2 px-3 py-1 d-inline-block rounded" style="font-size:0.8rem;background:rgba(185,28,28,0.22);border:1px solid rgba(252,165,165,0.35);color:#fecaca;">
+                                <i class="fas fa-snowflake mr-1"></i>
+                                <strong>Price Freeze Active:</strong>
+                                {{ overview.pricing_config.freeze_reason|default:"Manual/auto freeze enabled." }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-lg-5 col-md-12 text-lg-right">
+                        {% if perms.pricing.change_pricingconfig %}
+                            <form method="post" action="{% url 'dashboard:refresh-spot' %}" class="d-inline-block mr-2 mb-2 mb-sm-0">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm bm-banner-btn-light px-3">
+                                    <i class="fas fa-sync-alt mr-1"></i> Refresh Spot Now
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'dashboard:toggle-freeze' %}" class="d-inline-block">
+                                {% csrf_token %}
+                                {% if overview.pricing_config.is_frozen %}
+                                    <button type="submit" class="btn btn-sm btn-success px-3 font-weight-bold">
+                                        <i class="fas fa-play mr-1"></i> Unfreeze Pricing
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-sm bm-banner-btn-ghost px-3">
+                                        <i class="fas fa-snowflake mr-1"></i> Freeze Pricing
+                                    </button>
+                                {% endif %}
+                            </form>
+                        {% else %}
+                            <span class="bm-spot-meta">
+                                <i class="fas fa-eye mr-1"></i> Read-only spot monitor
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: 4 Unified Luxury KPI Metric Cards -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6 col-12 mb-3 mb-lg-0">
+                <div class="bm-kpi-card {% if overview.kpis.new_orders_count > 0 %}bm-kpi-card--alert{% endif %}">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="bm-kpi-label">New Orders</div>
+                            <div class="bm-kpi-value bm-mono">{{ overview.kpis.new_orders_count }}</div>
+                            <div class="bm-kpi-sub">
+                                {% if overview.kpis.new_orders_count > 0 %}Awaiting sales desk review{% else %}All caught up{% endif %}
+                            </div>
+                        </div>
+                        <span class="bm-kpi-icon"><i class="fas fa-bell"></i></span>
+                    </div>
+                    <a href="{{ overview.kpis.new_orders_url }}" class="bm-kpi-link">
+                        View new orders <i class="fas fa-arrow-right ml-auto"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6 col-12 mb-3 mb-lg-0">
+                <div class="bm-kpi-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="bm-kpi-label">Today's Volume</div>
+                            <div class="bm-kpi-value bm-mono">{{ overview.kpis.today_orders_count }}</div>
+                            <div class="bm-kpi-sub bm-mono">${{ overview.kpis.today_orders_usd|floatformat:2 }} estimated</div>
+                        </div>
+                        <span class="bm-kpi-icon"><i class="fas fa-shopping-bag"></i></span>
+                    </div>
+                    <a href="{{ overview.kpis.today_orders_url }}" class="bm-kpi-link">
+                        View today's orders <i class="fas fa-arrow-right ml-auto"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6 col-12 mb-3 mb-md-0">
+                <div class="bm-kpi-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="bm-kpi-label">30-Day Pipeline</div>
+                            <div class="bm-kpi-value bm-mono">${{ overview.kpis.monthly_pipeline_usd|floatformat:2 }}</div>
+                            <div class="bm-kpi-sub">Active &amp; fulfilled orders</div>
+                        </div>
+                        <span class="bm-kpi-icon"><i class="fas fa-chart-line"></i></span>
+                    </div>
+                    <a href="{{ overview.kpis.orders_url }}" class="bm-kpi-link">
+                        Manage pipeline <i class="fas fa-arrow-right ml-auto"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6 col-12">
+                <div class="bm-kpi-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="bm-kpi-label">Catalog Health</div>
+                            <div class="bm-kpi-value bm-mono">{{ overview.kpis.active_products_count }}</div>
+                            <div class="bm-kpi-sub">
+                                Active products
+                                {% if overview.kpis.low_stock_count > 0 %}
+                                    &middot; <span style="color:#b45309;font-weight:600;">{{ overview.kpis.low_stock_count }} low stock</span>
+                                {% else %}
+                                    &middot; Stock healthy
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="bm-kpi-icon"><i class="fas fa-coins"></i></span>
+                    </div>
+                    <a href="{{ overview.kpis.products_url }}" class="bm-kpi-link">
+                        Open catalog <i class="fas fa-arrow-right ml-auto"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3: Recent 10 Orders Table -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-receipt mr-2 text-muted"></i> Recent Orders
+                </h3>
+                {% if overview.kpis.orders_url != "#" %}
+                    <a href="{{ overview.kpis.orders_url }}" class="btn btn-xs btn-outline-primary px-2">
+                        View All Orders
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card-body table-responsive p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th class="text-center">Items</th>
+                            <th class="text-right">Est. Total</th>
+                            <th class="text-right">Spot Snapshot</th>
+                            <th>Status</th>
+                            <th>Time Ago</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in overview.recent_orders %}
+                            <tr>
+                                <td class="bm-mono font-weight-bold">
+                                    {% if order.change_url != "#" %}
+                                        <a href="{{ order.change_url }}">{{ order.order_number }}</a>
+                                    {% else %}
+                                        {{ order.order_number }}
+                                    {% endif %}
+                                </td>
+                                <td>{{ order.customer_name }}</td>
+                                <td class="text-center bm-mono">{{ order.items_count }}</td>
+                                <td class="text-right bm-mono font-weight-bold">${{ order.total_snapshot|floatformat:2 }}</td>
+                                <td class="text-right bm-mono text-muted">${{ order.spot_snapshot|floatformat:2 }}/oz</td>
+                                <td><span class="badge {{ order.status_badge }}">{{ order.status_label }}</span></td>
+                                <td class="text-muted">{{ order.created_at|timesince }} ago</td>
+                                <td class="text-right text-nowrap">
+                                    {% if order.change_url != "#" %}
+                                        <a href="{{ order.change_url }}" class="btn btn-xs btn-outline-primary mr-1">
+                                            Open
+                                        </a>
+                                    {% endif %}
+                                    <a href="{{ order.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-success">
+                                        <i class="fab fa-whatsapp mr-1"></i>WhatsApp
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    No orders yet. Incoming WhatsApp orders from the storefront will appear here automatically.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 4: Standard Jazzmin App List & Recent Actions -->
+    <div class="col-lg-9 col-12">
+        <div class="row">
+            <div class="col-md-6 col-sm-12">
+                {% for app in dashboard_list %}
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="m-0">{{ app.name }}</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-sm mb-0">
+                                <tbody>
+                                {% for model in app.models %}
+                                    <tr>
+                                        <td class="pl-3">
+                                            {% if model.url %}<a href="{{ model.url }}" style="color:#111111;font-weight:500;">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
+                                        </td>
+                                        <td class="pr-3">
+                                            <div class="btn-group float-right">
+                                                {% if model.add_url %}
+                                                    <a href="{{ model.add_url }}" class="btn btn-xs btn-outline-primary mr-1 addlink">{% trans "Add" %}</a>
+                                                {% endif %}
+                                                {% if model.url %}
+                                                    {% if model.view_only %}
+                                                        <a href="{{ model.url }}" class="btn btn-xs btn-outline-secondary viewlink">{% trans "View" %}</a>
+                                                    {% else %}
+                                                        <a href="{{ model.url }}" class="btn btn-xs btn-outline-secondary changelink">{% if model.custom %}{% trans "Go" %}{% else %}{% trans "Change" %}{% endif %}</a>
+                                                    {% endif %}
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {% if forloop.counter == middle|add:"0" %}
+                    </div>
+                    <div class="col-md-6 col-sm-12">
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-12">
+        <div id="content-related">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="m-0">{% trans "Recent actions" %}</h5>
+                </div>
+                <div class="card-body">
+                    {% load log %}
+                    {% get_admin_log 6 as admin_log for_user user %}
+                    {% if not admin_log %}
+                        <p class="text-muted mb-0">{% trans "None available" %}</p>
+                    {% else %}
+                        <div class="timeline mb-0">
+                            {% for entry in admin_log %}
+                                <div>
+                                    {% if entry.is_change %}
+                                        <i class="fas fa-edit bg-secondary text-xs"></i>
+                                    {% elif entry.is_deletion %}
+                                        <i class="fas fa-trash bg-danger text-xs"></i>
+                                    {% elif entry.is_addition %}
+                                        <i class="fas fa-plus-circle bg-success text-xs"></i>
+                                    {% endif %}
+
+                                    <div class="timeline-item" style="border:1px solid #e6e4df;box-shadow:none;">
+                                        <span class="time"><i class="fas fa-clock"></i> {% blocktrans with timesince=entry.action_time|timesince %}{{ timesince }} ago{% endblocktrans %}</span>
+                                        <h3 class="timeline-header no-border">
+                                            {% if entry.is_deletion or not entry.get_admin_url %}
+                                                {{ entry.object_repr }}
+                                            {% else %}
+                                                <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+                                            {% endif %}
+
+                                            {% if entry.model %}
+                                                <span class="mini quiet text-muted">
+                                                    {% filter capfirst %}
+                                                        {{ entry.model }}
+                                                    {% endfilter %}
+                                                </span>
+                                            {% endif %}
+                                        </h3>
+                                        {% if not entry.is_deletion %}
+                                            <div class="timeline-body">
+                                                {% if entry.is_addition %}
+                                                    {{ entry }}
+                                                {% else %}
+                                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                                        {% action_message_to_list entry as action_message_list %}
+                                                        {% for action_message in action_message_list %}
+                                                            <li>{{ action_message.msg|style_bold_first_word }}</li>
+                                                        {% endfor %}
+                                                    </ul>
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                            <div>
+                                <i class="fa fa-clock bg-light text-muted"></i>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

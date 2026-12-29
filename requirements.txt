@@ -1,0 +1,28 @@
+# Core Django (5.2 LTS — Python 3.12+ & django-jazzmin compatible)
+Django>=5.2,<5.3
+djangorestframework>=3.16,<4.0
+djangorestframework-camel-case>=1.4.2,<2.0
+drf-spectacular>=0.28,<1.0
+django-filter>=25.1
+django-cors-headers>=4.7,<5.0
+
+# Admin Dashboard, Audit & Media
+django-jazzmin>=3.0,<4.0
+django-import-export>=4.3,<5.0
+django-simple-history>=3.8,<4.0
+django-axes>=7.0
+django-cleanup>=9.0,<10.0
+Pillow>=11.0
+
+# Environment & Database
+django-environ>=0.12,<1.0
+dj-database-url>=2.3,<4.0
+psycopg[binary]>=3.2,<4.0
+
+# HTTP Client & Transactional Email (Resend)
+requests>=2.32,<3.0
+resend>=2.0,<3.0
+
+# Production Runtime (configured in TASK-017)
+gunicorn>=23.0
+whitenoise>=6.8,<7.0
