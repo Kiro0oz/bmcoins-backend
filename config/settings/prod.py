@@ -50,6 +50,9 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+# django-jazzmin templates call {% static 'vendor/bootswatch' %} (a directory prefix,
+# not a manifest entry). Non-strict mode keeps hashed assets while preventing HTTP 500.
+WHITENOISE_MANIFEST_STRICT = False
 
 # Set False in v2 when migrating uploads to ImageKit/S3 CDN
 SERVE_MEDIA_IN_PROD = env.bool("SERVE_MEDIA_IN_PROD", default=True)
