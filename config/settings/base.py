@@ -29,7 +29,7 @@ if env_file.exists():
 SECRET_KEY = env("DJANGO_SECRET_KEY", default="")
 DEBUG = env("DJANGO_DEBUG")
 ALLOWED_HOSTS = env("DJANGO_ALLOWED_HOSTS")
-CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
+CSRF_TRUSTED_ORIGINS = [origin.rstrip("/") for origin in env("CSRF_TRUSTED_ORIGINS") if origin.strip()]
 ADMIN_URL_PATH = env("ADMIN_URL_PATH")
 
 # ---------------------------------------------------------------------------
@@ -158,7 +158,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # CORS (Strict explicit origins — never allow-all)
 # ---------------------------------------------------------------------------
 CORS_ALLOW_ALL_ORIGINS = False
-CORS_ALLOWED_ORIGINS = env("CORS_ALLOWED_ORIGINS")
+CORS_ALLOWED_ORIGINS = [origin.rstrip("/") for origin in env("CORS_ALLOWED_ORIGINS") if origin.strip()]
 
 # ---------------------------------------------------------------------------
 # Django REST Framework (camelCase wire format + OpenAPI + Throttling)
